@@ -28,6 +28,7 @@ from fastapi.staticfiles import StaticFiles
 
 from a040_service import A040Service, available_attacks, available_views
 from a003_service import A003Service
+from a007_service import A007Service
 from common import OUT_DIR, ServiceError, cleanup_outputs, new_run_dir, save_upload
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -35,7 +36,8 @@ log = logging.getLogger("service")
 
 METHOD_ID = "a040_latentmark"
 METHOD_ID_A003 = "a003_voiceguard"
-METHOD_IDS = [METHOD_ID, METHOD_ID_A003]
+METHOD_ID_A007 = "a007_audioqr"
+METHOD_IDS = [METHOD_ID, METHOD_ID_A003, METHOD_ID_A007]
 
 app = FastAPI(title="内容保护算法服务", version="1.0.0")
 
@@ -52,6 +54,7 @@ app.mount("/files", StaticFiles(directory=str(OUT_DIR)), name="files")
 
 _service: A040Service | None = None
 _service_a003: A003Service | None = None
+_service_a007: A007Service | None = None
 
 
 def get_service() -> A040Service:
@@ -68,6 +71,14 @@ def get_service_a003() -> A003Service:
         _service_a003 = A003Service()
         log.info("A003 service ready on device=%s", _service_a003.device)
     return _service_a003
+
+
+def get_service_a007() -> A007Service:
+    global _service_a007
+    if _service_a007 is None:
+        _service_a007 = A007Service()
+        log.info("A007 service ready on device=%s", _service_a007.device)
+    return _service_a007
 
 
 @app.on_event("startup")
@@ -170,3 +181,43 @@ def a003_process(
         for p in (upload_path, content_path):
             if p is not None:
                 p.unlink(missing_ok=True)
+
+
+@app.post("/a007/process")
+def a007_process(
+    input_file: UploadFile = File(...),
+    method_id: str = Form(...),
+    parameters: str = Form("{}"),
+):
+    """A007 AudioQR 多比特水印：embed（写入 50 位并自检）/ extract（只读第一块 50 位）。"""
+    if method_id != METHOD_ID_A007:
+        return JSONResponse(status_code=400,
+                            content={"error": f"method_id 应为 {METHOD_ID_A007}，收到 {method_id}。"})
+    try:
+        params = json.loads(parameters or "{}")
+        if not isinstance(params, dict):
+            raise ServiceError("parameters 必须是 JSON 对象。")
+    except json.JSONDecodeError:
+        return JSONResponse(status_code=400, content={"error": "parameters 不是合法的 JSON。"})
+
+    upload_path = None
+    try:
+        upload_path = save_upload(input_file.file.read(), input_file.filename)
+        run_dir = new_run_dir()
+        result = get_service_a007().process(
+            audio_path=upload_path,
+            original_name=input_file.filename or "unknown",
+            params=params,
+            run_dir=run_dir,
+        )
+        return result
+    except ServiceError as exc:
+        log.warning("a007 request rejected: %s", exc.message)
+        return JSONResponse(status_code=exc.status, content={"error": exc.message})
+    except Exception as exc:  # 不把堆栈漏给前端
+        log.exception("a007 processing failed")
+        return JSONResponse(status_code=500,
+                            content={"error": f"处理失败：{type(exc).__name__}: {exc}"})
+    finally:
+        if upload_path is not None:
+            upload_path.unlink(missing_ok=True)

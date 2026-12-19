@@ -1,6 +1,6 @@
-# 算法代码说明（A040 + A003 统一服务）
+# 算法代码说明（A040 + A003 + A007 统一服务）
 
-本组的两个方法共用一个 FastAPI 服务：`server/main.py` 里注册两个接入点，前端的两份方法配置只是指向不同路由。
+本组的三个方法共用一个 FastAPI 服务：`server/main.py` 里注册三个接入点（`/a040/process`、`/a003/process`、`/a007/process`），前端的三份方法配置只是指向不同路由。
 论文原始实现**不随本仓库分发**，需要按下面第 2 步克隆到 `algorithms/repos/`（已加入 `.gitignore`）。
 
 ## 1. 目录结构
@@ -12,6 +12,7 @@ algorithms/
 │   ├── common.py                       音频解码（torchaudio → PyAV 两级回退）、artifacts、结果目录清理
 │   ├── a040_service.py                 A040 · Latent-Mark 适配器（嵌入 / 检测 / 模拟攻击）
 │   ├── a003_service.py                 A003 · SampleMask 适配器（搜索式主动防御）
+│   ├── a007_service.py                 A007 · AudioQR 适配器（调用 audioqr_infer.py CLI，读第一块 50 位）
 │   ├── spkmask_a003.py                 A003 · SpeakerMask 实验脚本（策略推导 derive / 未见语音 test）
 │   ├── calibrate_a040.py               生成 A040 校准（零分布 mu/sigma/tau），结果存 state/
 │   ├── eval_a040.py                    A040 批量评测（N 条音频 × M 种攻击，出表出图）
@@ -31,10 +32,26 @@ algorithms/
 │   ├── parallel_get.sh                 大文件并行分段下载
 │   ├── run_bench_batched.sh            七方法对比分批评测（可断点续跑）
 │   └── download_a003_chou_model.sh     下载 A003 需要的 Chou 模型权重
-└── patches/
-    ├── a003_acsac.diff                 对 projectcejorp/project 四个文件的兼容性补丁
-    └── a003_chou_model_config.yaml     A003 期望的 config.yaml（外层包一层 model:）
+├── patches/
+│   ├── a003_acsac.diff                 对 projectcejorp/project 四个文件的兼容性补丁
+│   └── a003_chou_model_config.yaml     A003 期望的 config.yaml（外层包一层 model:）
+└── a007_audioqr/                       A007 · AudioQR（组员复现，IJCAI 2023）
+    ├── audioqr_infer.py                独立 embed / extract 命令，输出 JSON（服务通过 CLI 调用）
+    ├── train.py / evaluate_holdout.py  短训与留出集评估脚本
+    ├── models.py / modules.py / ...    网络与预处理
+    ├── examples/                       LJSpeech 留出片段 original.wav / watermarked.wav
+    ├── metrics/                        6,000 步权重在干净/高斯噪声下的评估 CSV 与日志
+    ├── results/                        现场演示的带水印 WAV 与运行转录
+    ├── configs/ datasets/              配置与演示用 LJSpeech 子集
+    └── weights/                        ⚠️ 权重不随仓库提交，需从网盘下载（见下）
 ```
+
+### A007 权重获取（不随仓库提交）
+
+`weights/audioqr-6000-inference.pth`（约 252 MB，由组员在 RTX 5060、PyTorch 2.8 上训练 6,000 步得到）请从网盘下载后放到 `algorithms/a007_audioqr/weights/`：
+
+- 网盘链接：`【待填：百度网盘链接 + 提取码】`
+- 完整训练检查点（含优化器状态，约 757 MB）留在组员原项目 `results/a007-pilot6000/AS_model.pth`，网页推理不需要。
 
 ## 2. 拉取上游论文仓库并打补丁
 
@@ -77,6 +94,10 @@ bash scripts/setup_a040_env.sh          # 建环境、装 torch 2.1 cu121、snac
 #   Resemblyzer==0.1.3 --no-deps
 # A003 对比实验还会用到（可选）：
 #   audioseal==0.1.8, wavmark==0.0.3, descript-audio-codec==1.0.0, silentcipher==1.0.5 --no-deps, pydub
+# A007 推理（在同一环境已实测可跑，只多装两个小包）：
+#   torch-audiomentations==0.12.0, torchmetrics==1.8.2
+#   组员原始环境为 Python 3.12 + torch/torchaudio 2.8.0（CPU 或 cu128），requirements 见 a007_audioqr/requirements-a007.txt
+#   服务侧可设 A007_PYTHON 指向该环境的解释器；默认用当前服务解释器（latentmark 环境已验证）。
 ```
 
 模型权重（都不随仓库提交）：
@@ -96,9 +117,10 @@ PORT=8081 bash scripts/run_server.sh
 
 端点：
 
-- `GET /health` → `{"status":"ok","methods":["a040_latentmark","a003_voiceguard"]}`
+- `GET /health` → `{"status":"ok","methods":["a040_latentmark","a003_voiceguard","a007_audioqr"]}`
 - `POST /a040/process` · `multipart`：`input_file`、`method_id`、`parameters`（JSON 字符串）
 - `POST /a003/process` · `multipart`：`input_file`、`content_file`（可选）、`method_id`、`parameters`
+- `POST /a007/process` · `multipart`：`input_file`、`method_id`、`parameters`（`mode`=embed/extract，`bits`=50 位）
 - 产物：`server/outputs/<12位hex>/`，URL 形如 `/files/<hex>/<name>`（相对地址，按接口地址解析）
 
 首次请求 A040 前需要校准（仓库已带一份 `state/calib_snac_24_cluster_k1.5.pkl`，无需重算）：

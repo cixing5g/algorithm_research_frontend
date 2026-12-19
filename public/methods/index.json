@@ -2,5 +2,6 @@
   "image_watermark.json",
   "audio_marker.json",
   "a040_latentmark.json",
-  "a003_voiceguard.json"
+  "a003_voiceguard.json",
+  "a007_audioqr.json"
 ]
