@@ -1,0 +1,5 @@
+# 服务本身的依赖。torch / snac / numpy 等算法依赖由 setup_a040_env.sh 安装，
+# 版本必须与论文仓库一致（torch 2.1.0、numpy<2、snac 1.2.1），不要在这里升级。
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
