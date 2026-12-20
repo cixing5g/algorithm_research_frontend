@@ -43,7 +43,7 @@ algorithms/
     ├── metrics/                        6,000 步权重在干净/高斯噪声下的评估 CSV 与日志
     ├── results/                        现场演示的带水印 WAV 与运行转录
     ├── configs/ datasets/              配置与演示用 LJSpeech 子集
-    └── weights/                        ⚠️ 权重不随仓库提交，需从网盘下载（见下）
+    └── weights/                        权重不随仓库提交，需从网盘下载（见下）
 ```
 
 ### A007 权重获取（不随仓库提交）
