@@ -135,7 +135,7 @@ bash scripts/setup_a040_env.sh            # 或按脚本步骤手工建环境
 
 2. **启动前端**：仓库根目录 `npm install && npm run dev`，打开终端显示的本地地址，在算法集合里选本组方法（已写入 `public/methods/index.json`）。
 
-3. **第一次运行**：A040 选样例 `samples/a040_latentmark/input.wav`，参数保持默认（`embed / snac_24 / none / 42 / 150`）→ 返回加水印音频与检测报告。A003 选 `samples/a003_voiceguard/input.wav`，参数 `rounds=2 / repeat=1 / tau_d=0.06` → **约 6–7 分钟**后返回保护音频、防御后合成语音与报告。A007 选样例 `samples/a007_audioqr/input.wav`，参数保持默认（`embed`、默认 50 位载荷）→ **约 10 秒**返回带水印 WAV 与写入/提取自检报告。
+3. **第一次运行**：A040 选样例 `samples/a040_latentmark/input.wav`，参数保持默认（`embed / snac_24 / none / 42 / 150`）→ 返回加水印音频与检测报告。A003 选 `samples/a003_voiceguard/input.wav`，参数 `rounds=2 / repeat=1 / tau_d=0.06` → 本机约 6–7 分钟、华为云 T4 约 8 分钟后返回保护音频、防御后合成语音与报告（Griffin-Lim 相位随机，repeat=1 时结果有波动，未过阈值可增大 rounds）。A007 选样例 `samples/a007_audioqr/input.wav`，参数保持默认（`embed`、默认 50 位载荷）→ **约 10 秒**返回带水印 WAV 与写入/提取自检报告。
 
 4. **结果位置与清理**：产物写到 `algorithms/server/outputs/<12位hex>/`，接口返回相对地址 `/files/<hex>/<文件>`（按接口地址解析），前端可直接预览/下载。服务启动时会清理超过 24 小时的旧输出；手动清理直接删除 `outputs/` 下的子目录即可。取消请求：前端取消只会断开浏览器请求，服务端已开始的搜索/优化会跑完但结果不返回。
 
