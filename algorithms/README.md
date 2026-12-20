@@ -50,7 +50,7 @@ algorithms/
 
 `weights/audioqr-6000-inference.pth`（约 252 MB，由组员在 RTX 5060、PyTorch 2.8 上训练 6,000 步得到）请从网盘下载后放到 `algorithms/a007_audioqr/weights/`：
 
-- 网盘链接：`【待填：百度网盘链接 + 提取码】`
+- 网盘链接：[百度网盘 audioqr-6000-inference.pth](https://pan.baidu.com/s/1QIeqYdZgikKGtzsBcyWVfA?pwd=iarr)（提取码：iarr）
 - 完整训练检查点（含优化器状态，约 757 MB）留在组员原项目 `results/a007-pilot6000/AS_model.pth`，网页推理不需要。
 
 ## 2. 拉取上游论文仓库并打补丁

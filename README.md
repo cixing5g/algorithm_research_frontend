@@ -103,7 +103,7 @@
   A007 由组员在另一套环境训练（Windows 64 位、Python 3.12、RTX 5060、PyTorch/TorchAudio 2.8.0 + CUDA 12.8），推理包 [requirements-a007.txt](algorithms/a007_audioqr/requirements-a007.txt)；本组在 `latentmark` 环境只补装 `torch-audiomentations==0.12.0`、`torchmetrics==1.8.2` 后实测可跑。
 - **依赖文件**：[algorithms/server/requirements.txt](algorithms/server/requirements.txt) + [setup_a040_env.sh](algorithms/scripts/setup_a040_env.sh)（Windows 手工复刻官方 `setup_env.sh`，Linux 上把 conda 路径改一下即可）。
 - **权重与数据**（均不随仓库提交）：
-  - **A007 AudioQR 6,000 步推理权重**（`weights/audioqr-6000-inference.pth`，约 252 MB）：请从网盘下载后放到 `algorithms/a007_audioqr/weights/`。链接：`【待填：百度网盘链接 + 提取码】`；
+  - **A007 AudioQR 6,000 步推理权重**（`weights/audioqr-6000-inference.pth`，约 252 MB）：请从网盘下载后放到 `algorithms/a007_audioqr/weights/`。链接：[百度网盘 audioqr-6000-inference.pth](https://pan.baidu.com/s/1QIeqYdZgikKGtzsBcyWVfA?pwd=iarr)（提取码：iarr）；
   - SNAC 24/32/44 kHz：首次运行自动下载，默认经镜像 `HF_ENDPOINT=https://hf-mirror.com`；
   - Chou's AdaIN-VC（A003 必需，约 34 MB）：`bash algorithms/scripts/download_a003_chou_model.sh`；
   - DAC / AudioSeal / WavMark / SilentCipher（仅对照实验需要）：下载缓存位置见 `algorithms/scripts/run_bench_batched.sh` 注释；
