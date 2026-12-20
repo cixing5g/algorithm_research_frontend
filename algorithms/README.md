@@ -113,7 +113,7 @@ PORT=8081 bash scripts/run_server.sh
 ```
 
 > Windows 上 8000 端口常被系统保留（Hyper-V 保留段 7981–8080），所以用 8081；`public/methods/*.json` 的 `endpoint` 也是 8081。
-> 云端部署时改成 `http://<公网IP>:8081/...`。
+> 已部署华为云 ECS（`g6.xlarge.4`，1×T4 16 GB，Ubuntu 22.04），公网地址 `http://119.3.237.70:8081`，三份 JSON 已指向该地址；云端用 `scripts/voice-protect.service`（systemd，开机自启）托管，依赖安装见 `scripts/build_cloud2.sh`。
 
 端点：
 

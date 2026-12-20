@@ -130,7 +130,7 @@ bash scripts/setup_a040_env.sh            # 或按脚本步骤手工建环境
    PORT=8081 bash scripts/run_server.sh
    ```
 
-   接口地址：`http://127.0.0.1:8081`。Windows 上 8000 端口常被 Hyper-V 保留，故用 8081；如换端口，同步改三份方法 JSON 的 `adapter.endpoint`。健康检查：`GET /health` → `{"status":"ok","methods":["a040_latentmark","a003_voiceguard","a007_audioqr"]}`。
+   本机接口地址：`http://127.0.0.1:8081`（Windows 上 8000 端口常被 Hyper-V 保留，故用 8081）。**华为云已部署公网地址：`http://119.3.237.70:8081`**，三份方法 JSON 的 `adapter.endpoint` 已指向该地址；如换地址/端口，同步改三份 JSON。健康检查：`GET /health` → `{"status":"ok","methods":["a040_latentmark","a003_voiceguard","a007_audioqr"]}`。
    算法配置文件：[a040_latentmark.json](public/methods/a040_latentmark.json)、[a003_voiceguard.json](public/methods/a003_voiceguard.json)、[a007_audioqr.json](public/methods/a007_audioqr.json)。
 
 2. **启动前端**：仓库根目录 `npm install && npm run dev`，打开终端显示的本地地址，在算法集合里选本组方法（已写入 `public/methods/index.json`）。
@@ -158,7 +158,7 @@ bash scripts/setup_a040_env.sh            # 或按脚本步骤手工建环境
 ## 8. 验证与已知限制
 
 - **已执行**：本地起服务 + 前端调用三方法全流程（含用 curl 模拟 multipart 请求）；`validateManifest` 通过；`npm test` / `npm run build` 通过；A040 五类攻击、七方法对照、平台链路；A003 SampleMask（官方示例 + 野生音频 + 多说话人）与 SpeakerMask；A007 嵌入/提取/错误参数/48 kHz 音频重采样实测。
-- **接口状态**：本机已验证（`http://127.0.0.1:8081`）；**华为云公网地址待部署后替换**三份 JSON 的 `endpoint`，本 README 会同步更新。
+- **接口状态**：已部署华为云 ECS（规格 `g6.xlarge.4`：4 vCPU / 16 GiB / 1×Tesla T4 16 GB，Ubuntu 22.04，PyTorch 2.1.0+cu121），公网地址 `http://119.3.237.70:8081`，三份 JSON 的 `endpoint` 已指向它；云端由 systemd 服务 `voice-protect.service` 托管并开机自启（见 [algorithms/scripts](algorithms/scripts)）。三个接口均已用真实音频做公网端到端验证。本机亦可 `PORT=8081 bash scripts/run_server.sh` 复现。
 - **已知限制**：
   - A040 只在 LibriSpeech 一个数据集上评测，七方法对照 n=10（差一条就是 0.1）；Latent-Joint 的联合视图不含 snac_24，"0.0"属域外攻击，不能与 Cluster 直接比。
   - A040 是零比特水印，不能溯源；对纯音乐等与校准语音差异大的音频可能误判；AMR-NB / 8 kHz 链路上 0 存活且改进无效（4 kHz 以上频带被砍，信息丢失）。

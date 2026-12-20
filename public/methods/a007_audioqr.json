@@ -72,6 +72,6 @@
   ],
   "adapter": {
     "type": "http",
-    "endpoint": "http://127.0.0.1:8081/a007/process"
+    "endpoint": "http://119.3.237.70:8081/a007/process"
   }
 }
