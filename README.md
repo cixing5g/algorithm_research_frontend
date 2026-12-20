@@ -8,7 +8,7 @@
 | --- | --- |
 | 组号 | 第 XX 组（待填） |
 | 选题名称 | 语音水印与主动防御（暂定，以最终 PR 标题为准） |
-| 成员 | 龚让（GitHub: [cixing5g](https://github.com/cixing5g)）——A040 / A003 复现、服务接入、实验与文档；朱雨东（GitHub: 待补）——A007 复现与训练、推理交接 |
+| 成员 | 龚让（GitHub: [cixing5g](https://github.com/cixing5g)）——A040 / A003 复现、服务接入、实验与文档；朱雨东（GitHub: [eastwind31415](https://github.com/eastwind31415)）——A007 复现与训练、推理交接 |
 | 方法 ID | `a040_latentmark`、`a003_voiceguard`、`a007_audioqr` |
 | 本组仓库与提交分支 | [cixing5g/algorithm_research_frontend @ submission](https://github.com/cixing5g/algorithm_research_frontend/tree/submission) |
 
