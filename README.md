@@ -1,10 +1,10 @@
-# 第A040组：语音水印与主动防御
+# 第A003-007-040组：语音水印与主动防御
 
 ## 1. 小组与项目
 
 | 信息 | 本组填写 |
 | --- | --- |
-| 组号 | 第A040组 |
+| 组号 | 第A003-007-040组 |
 | 选题名称 | 语音水印与主动防御 |
 | 成员 | 龚让（GitHub: [cixing5g](https://github.com/cixing5g)）——A040 / A003 复现、服务接入、实验与文档；朱雨东（GitHub: [eastwind31415](https://github.com/eastwind31415)）——A007 复现与训练、推理交接 |
 | 方法 ID | `a040_latentmark`、`a003_voiceguard`、`a007_audioqr` |
